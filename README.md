@@ -1,5 +1,10 @@
 # caretaker_start_conventions
 
+[![check](https://github.com/nifeos/caretaker_start_conventions/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/nifeos/caretaker_start_conventions/actions/workflows/ci.yml?query=branch%3Amain)
+[![proofs](https://github.com/nifeos/caretaker_start_conventions/actions/workflows/proofs.yml/badge.svg?branch=main)](https://github.com/nifeos/caretaker_start_conventions/actions/workflows/proofs.yml?query=branch%3Amain)
+[![license](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](https://github.com/nifeos/caretaker_start_conventions#license)
+[![minimum Rust version](https://img.shields.io/badge/rust-1.88%2B-blue.svg)](https://github.com/nifeos/caretaker_start_conventions/blob/main/Cargo.toml)
+
 What a program that starts a caretaker and the caretaker it starts agree on, for the three
 filesystem caretakers: the per-file grant, the name-set grant and the subtree grant. The file
 protocol is `moho_abi::file_system`; this crate holds the words a starter hands a caretaker when it
@@ -31,8 +36,8 @@ Two Kani harnesses, `a_packed_name_comes_back_whole` and `the_name_set_walk_ends
 ## BUGS
 
 - The crate name and the module names are provisional.
-- A name set rides on a page mapped read-only into the caretaker, so a set that does not fit the page
-  is refused at the planner, never truncated.
+- A name set rides on a page mapped read-only into the caretaker; the planner refuses a set that
+  does not fit the page rather than truncating it.
 
 ## Minimum Rust version
 

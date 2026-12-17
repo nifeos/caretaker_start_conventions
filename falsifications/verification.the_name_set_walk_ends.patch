@@ -4,10 +4,12 @@ The defect: `nameset::iter` never drops the record it read, so the walk yields t
 
 Expected to fail: the unwinding assertion of the walk's loop.
 
+Region: 1 src/nameset.rs Names::next sha256:a568257b8be7c7309f906fb86a29494993a74e7f48c30885112459a99aaad8c7
+
 diff --git a/src/nameset.rs b/src/nameset.rs
 --- a/src/nameset.rs
 +++ b/src/nameset.rs
-@@ -178,7 +178,7 @@ impl<'a> Iterator for Names<'a> {
+@@ -178,7 +178,7 @@
          };
          self.at += 2 + name.len();
          self.read += 1;
