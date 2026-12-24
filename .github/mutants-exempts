@@ -8,3 +8,8 @@
 # refused too, so this list can only shrink by a diff that says why. The old `<file>:<line> #
 # <reason>` form is still read, with a warning, until helpers/mutants_exempts_convert.py in the
 # template rewrites it.
+src/grant.rs: replace << with >> # `1 << 0` and `1 >> 0` are both 1, so READ keeps its bit
+src/grant.rs: replace += with *= in pack_name (2 mutants) # the counter starts at 0 or 8 and `*= 1` never moves it, so both loops run forever
+src/grant.rs: replace | with ^ in specification # the length is under 256 and the rights start at bit 8, so the operands share no bit
+src/nameset.rs: replace << with >> # `1 << 0` and `1 >> 0` are both 1, so IS_DIRECTORY keeps its bit
+src/nameset.rs: replace <impl Iterator for Names<'a>>::next -> Option<Self::Item> with Some(Default::default()) # the mutation returns `Some((&[], false))` forever and never advances, so a walk that waits for `None` loops
