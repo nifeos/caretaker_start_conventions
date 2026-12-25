@@ -2,15 +2,18 @@
 
 use moho_abi::service_error::Code;
 /// **The directions a file grant can carry**, packed into the caretaker's spec word: `READ` and
-/// `WRITE`. Paths read `grant::rights::READ`.
+/// `WRITE`. Paths read `grant::rights::READ`. A write grant also reads: a
+/// writer that cannot read back is a shape nothing has asked for. `grant::specification` does not
+/// add the bit, so a caller that grants writing sets `READ | WRITE`.
 pub mod rights {
     /// The granted directions, packed into the caretaker's spec word. Read alone is the common case
-    /// (`run wc report.txt`); write implies read, since a writer that cannot read back is a shape
-    /// nothing has asked for.
+    /// (`run wc report.txt`).
     ///
     /// Name: provisional, minted 2026-12-07 (UTC) by lane/1164-file-system-from-moho-abi.
     pub const READ: u64 = 1 << 0;
-    /// Implies [`READ`]: a writer that cannot read back is a shape nothing has asked for.
+    /// The write direction, set together with [`READ`]. `WRITE` alone is not a write-only grant:
+    /// `file_grant::Policy::Forward` refuses only mutating verbs, so nothing refuses a read when
+    /// `READ` is missing. `grant::is_writable` tests only this bit.
     ///
     /// Name: provisional, minted 2026-12-07 (UTC) by lane/1164-file-system-from-moho-abi.
     pub const WRITE: u64 = 1 << 1;
@@ -23,18 +26,18 @@ pub mod rights {
 /// Chosen over 255, Linux's `NAME_MAX`, which would make a 253-byte name grantable and unstorable
 /// on the stack's own disk.
 ///
-/// A name this long does not fit in a caretaker's start words. Those carry at most
-/// [`MAXIMUM_WORDS_NAME_BYTES`], and a name over that travels on a page: a name set's page, or the
-/// grant page ([`write_page`]). [`pack_name`] refuses rather than truncates, so nothing can put a
-/// long name in two words by mistake.
+/// A name this long does not fit in two start words. Those carry at most
+/// [`MAXIMUM_WORDS_NAME_BYTES`], and a caretaker takes every name, of any length, on its grant page
+/// ([`write_page`]). [`pack_name`] refuses rather than truncates, so nothing can put a long name in
+/// two words by mistake.
 ///
 /// Name: provisional, minted 2026-12-07 (UTC) by lane/1164-file-system-from-moho-abi.
 pub const MAXIMUM_NAME_BYTES: usize = 252;
 
-/// **The longest name two start words carry**: sixteen bytes, eight per word. A
-/// caretaker's granted directory, a remove program's operand, a user's home subtree and the
-/// package name in a request to start a program ride this way, so they cost no extra page and the
-/// process needs nothing mapped before it runs. Anything longer is refused where it would be packed
+/// **The longest name two start words carry**: sixteen bytes, eight per word. This is a packing for
+/// a program that takes a name in its start words. A caretaker does not: its names travel on the
+/// grant page ([`write_page`]), and it refuses words that carry one ([`words_carry_no_name`]).
+/// Anything longer is refused where it would be packed
 /// ([`pack_name`] answers `None`), never truncated, because a truncated name is a different file.
 ///
 /// Name: provisional, minted 2026-12-07 (UTC) by lane/1164-file-system-from-moho-abi.
@@ -65,7 +68,7 @@ pub const HANDLE: u64 = 0;
 
 /// **Pack a name into the two argument words a process is started with**, or `None` when it is
 /// empty or longer than [`MAXIMUM_WORDS_NAME_BYTES`]. Names shorter than that are zero-padded.
-/// `None` rather than a prefix, so a caller that forgot to check cannot start a caretaker on a
+/// `None` rather than a prefix, so a caller that forgot to check cannot start a process on a
 /// different name.
 ///
 /// Name: provisional, minted 2026-12-07 (UTC) by lane/1164-file-system-from-moho-abi.
@@ -131,7 +134,8 @@ pub const fn fits_words(name: &[u8]) -> bool {
 ///
 /// # Examples
 ///
-/// `wc` starts holding one file, read-only, with the name in two argument words.
+/// A program that takes a name in its start words packs it in two of them. A caretaker takes its
+/// name on the grant page instead, with `specification(0, rights)` ([`write_page`]).
 ///
 /// ```
 /// use caretaker_start_conventions::grant;
@@ -140,7 +144,7 @@ pub const fn fits_words(name: &[u8]) -> bool {
 /// let (lo, hi) = grant::pack_name(b"report.txt").unwrap();
 /// let spec = grant::specification(b"report.txt".len(), grant::rights::READ);
 ///
-/// // What the caretaker unpacks from its three argument words.
+/// // What that program unpacks from its three argument words.
 /// let mut buffer = [0u8; grant::MAXIMUM_WORDS_NAME_BYTES];
 /// let len = grant::specification_len(spec).unwrap();
 /// let n = grant::unpack_name(lo, hi, len, &mut buffer).unwrap();
@@ -182,7 +186,8 @@ pub const fn specification_rights(w: u64) -> u64 {
     w >> 8
 }
 
-/// Whether a spec word grants writing.
+/// Whether a spec word grants writing: true when the `WRITE` bit is set, whatever the `READ` bit
+/// holds.
 ///
 /// Name: provisional, minted 2026-12-07 (UTC) by lane/1164-file-system-from-moho-abi.
 pub const fn is_writable(w: u64) -> bool {
@@ -324,6 +329,9 @@ pub const fn words_carry_no_name(name_lo: u64, name_hi: u64, specification: u64)
 /// program is told "act on everything you can see" and reads the set by enumerating the
 /// capability it was handed. That is not a loophole: the namespace of a set capability *is* the
 /// set, so enumerating it reveals exactly what the command line already showed.
+///
+/// This is for the program that the grant is given to. In a caretaker's specification word a
+/// length of 0 says only that the name is on the grant page ([`write_page`]).
 ///
 /// Name: provisional, minted 2026-12-07 (UTC) by lane/1164-file-system-from-moho-abi.
 pub const WHOLE_NAMESPACE: usize = 0;

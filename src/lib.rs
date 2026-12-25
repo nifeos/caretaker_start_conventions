@@ -1,8 +1,9 @@
 //! **What a program that starts a caretaker and the caretaker agree on**: the start words of the
-//! file, name-set and subtree caretakers, and the two messages a caretaker sends before it serves.
-//! The file protocol itself is [`moho_abi::file_system`]; this crate holds only the convention
-//! between a starter and the caretaker it starts, which neither interface carries. It is not
-//! published: nothing outside this repository starts a caretaker.
+//! file, name-set and subtree caretakers, and the two messages that mark readiness and a refused
+//! descent. The file protocol itself is [`moho_abi::file_system`]; this crate holds only the
+//! convention between a starter and the caretaker it starts, which neither interface carries. It
+//! is not published: this crate is the shared convention, and the caretakers and the programs that
+//! start them live outside this repository.
 //!
 //! Name: provisional, minted 2026-12-07 (UTC) by lane/1164-file-system-from-moho-abi.
 
@@ -50,10 +51,11 @@ pub mod nameset;
 /// and that belongs in a table somebody wrote on purpose.
 pub mod file_grant;
 
-/// The filesystem server's readiness sentinel: sent once, after it has opened its volume over the
-/// block protocol and before it serves clients. A test waiting for it tells a hang in `open` (the
-/// block path) from a hang in the serve path, and catches a booted-but-empty run. Shipping
-/// programs send it to each other, so it lives in a published crate rather than in a test
+/// The readiness sentinel a caretaker, or a storage or file server, sends once before it serves
+/// clients: the file server after it opens its volume over the block protocol, a device driver
+/// after its device is up, the caretaker after it opens its grant. A test waiting for it tells a
+/// hang in `open` (the block path) from a hang in the serve path, and catches a booted-but-empty
+/// run. Shipping programs send it to each other, so it lives in this crate rather than in a test
 /// fixture.
 ///
 /// Name: provisional, minted 2026-12-07 (UTC) by lane/1164-file-system-from-moho-abi.
