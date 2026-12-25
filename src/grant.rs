@@ -330,6 +330,9 @@ pub const fn words_carry_no_name(name_lo: u64, name_hi: u64, specification: u64)
 /// capability it was handed. That is not a loophole: the namespace of a set capability *is* the
 /// set, so enumerating it reveals exactly what the command line already showed.
 ///
+/// This is for the program that the grant is given to. In a caretaker's specification word a
+/// length of 0 says only that the name is on the grant page ([`write_page`]).
+///
 /// Name: provisional, minted 2026-12-07 (UTC) by lane/1164-file-system-from-moho-abi.
 pub const WHOLE_NAMESPACE: usize = 0;
 

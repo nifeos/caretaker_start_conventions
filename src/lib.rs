@@ -52,10 +52,11 @@ pub mod nameset;
 pub mod file_grant;
 
 /// The readiness sentinel a caretaker, or a storage or file server, sends once before it serves
-/// clients: the server after it opens its volume over the block protocol, the caretaker after it
-/// opens its grant. A test waiting for it tells a hang in `open` (the block path) from a hang in
-/// the serve path, and catches a booted-but-empty run. Shipping programs send it to each other,
-/// so it lives in this crate rather than in a test fixture.
+/// clients: the file server after it opens its volume over the block protocol, a device driver
+/// after its device is up, the caretaker after it opens its grant. A test waiting for it tells a
+/// hang in `open` (the block path) from a hang in the serve path, and catches a booted-but-empty
+/// run. Shipping programs send it to each other, so it lives in this crate rather than in a test
+/// fixture.
 ///
 /// Name: provisional, minted 2026-12-07 (UTC) by lane/1164-file-system-from-moho-abi.
 pub const READY: u64 = 0xF5_0BEEF5;
