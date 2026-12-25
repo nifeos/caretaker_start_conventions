@@ -18,10 +18,12 @@ fn a_packed_name_comes_back_whole() {
 }
 
 /// Falsification: replayable `falsifications/verification.the_name_set_walk_ends.patch`
-/// **A name set's walk ends, and every name it yields is a whole record inside the buffer.** Each
-/// record takes at least three bytes (a length, a flags byte and one byte of name), for the
-/// directory listing's reason above. The walk would end after [`nameset::MAXIMUM_NAMES`] records
-/// even without that, so the proof checks the stronger bound: the bytes, not the cap.
+/// **A name set's walk ends, and every name it yields is a whole record inside the buffer, for every
+/// buffer of up to 8 bytes.** Each
+/// record takes at least three bytes: a length byte, a flags byte and at least one byte of name,
+/// because a zero length ends the set and a name may not be empty (`nameset::encode`). The walk
+/// would end after [`nameset::MAXIMUM_NAMES`] records even without that, so the proof checks the
+/// stronger bound: the bytes, not the cap.
 #[kani::proof]
 #[kani::unwind(6)]
 fn the_name_set_walk_ends() {
