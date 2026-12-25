@@ -6,13 +6,16 @@ private vulnerability reporting, which this repository has enabled. What you get
 person reading the report, not a triage queue.
 
 Two facts about how this code is written are worth knowing before you read it. Most of it was
-written by AI agents working in parallel, with one human reviewing the design and the
-outcomes. And every property the crate claims is a Kani harness in the tree, with a falsification
-patch that shows what turns it red; a report that contradicts a harness is also a bug in the
-harness, and both halves are interesting.
+written by AI agents working in parallel, with one human reviewing the design and the outcomes.
+And the tree carries two Kani harnesses, each with a falsification patch that shows what turns it
+red: one proves that a packed name comes back whole at every length the two words carry, and one
+proves, for every buffer of up to 8 bytes, that a name set's walk ends with every name a whole
+record inside its buffer. Other properties the documentation claims, such as the strict reading in
+`grant::page_name`, the refusals in `nameset::encode` and `grant::write_page`, and the read-only
+refusal of mutating verbs, have unit tests but no harness. A report that contradicts a harness is
+also a bug in the harness, and both halves are interesting.
 
 ## Supported versions
 
-One line: the newest release. The shared workflows fail a call at an older template release, and
- Dependabot proposes the crate's dependencies weekly, 7 days after each release and a security fix
-at once, so a fix lands as a version bump you can take.
+The crate is not published and has no releases; the supported version is the tip of `main`. A
+security fix lands there as a new commit, and you take it by moving your `rev`.
