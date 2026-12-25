@@ -20,8 +20,28 @@ What a run is:
    not against the stranger.
 4. Commit the agent's report unchanged as `docs/stranger-test-runs/YYYY-MM-DD.md`, record its date
    on the line below, and add a paragraph after that line that begins `Result of that run:`, states
-   the outcome in a sentence and links the report. Each finding becomes an issue, linked from that
-   paragraph. The report sits in its own folder because the prose gates read `docs/*.md`, and a
-   report kept unchanged is not written to pass them.
+   the outcome in a sentence and links the report. Each finding becomes an issue only when it
+   gives a wrong result, is a security matter or blocks other work, and otherwise goes on the
+   repository's cleanup issue, the one open issue titled `Cleanup: small findings` (open it if
+   there is none). Report a vulnerability privately, as `SECURITY.md` says, never in a public
+   issue; when the report describes one, record the date now, and commit and link the report only
+   after the release that fixes it. Link each public issue from that paragraph. The report sits in
+   its own folder because the prose gates read `docs/*.md` only, and the standalone vocabulary and
+   spelling checks skip `docs/stranger-test-runs/`; a report kept unchanged is not written to pass
+   them.
 
-Last run: none
+Last run: 2026-12-25
+
+Result of that run: the stranger built the crate, passed its tests, built it for the three
+bare-metal targets, proved both Kani harnesses, turned both falsification patches red as expected
+and reverted them, and checked the minimum Rust version, but only by guessing every command
+because the README names none. The crate gave no wrong result; the full record is in
+[docs/stranger-test-runs/2026-12-25.md](stranger-test-runs/2026-12-25.md), and the cleanup issue
+[#15](https://github.com/nifeos/caretaker_start_conventions/issues/15) holds all 23 findings.
+
+The runner refused the report over a path that Kani prints, so the report lacks the runner's section
+on how it isolated the run. The probe before the run answered `CLEAN`. In the debrief after the run
+the stranger corrected finding 3: it installed Kani from memory and did not open Kani's installation
+instructions. It also said that it had not checked every claim in findings 3, 6, 7 and 16.
+It read more than step 1 allows: files of `partsfoundry/crate-workflows` and
+`nifeos/file_system_fixture`, which the README does not link. Findings 3 and 17 rest on them.
