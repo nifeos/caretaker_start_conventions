@@ -51,17 +51,21 @@ caretaker_start_conventions = { git = "https://github.com/nifeos/caretaker_start
 Use the commit you need for `<commit>`; the repository gives no releases.
 
 Callers that name `moho_abi` types, such as the operation `file_grant::of` takes, also depend on
-`moho_abi` themselves, at the revision this crate's `Cargo.toml` pins:
+`moho_abi` themselves, at the release tag this crate's `Cargo.toml` pins:
 
 ```toml
-moho_abi = { version = "0.1.0-pre.2", git = "https://github.com/nifeos/moho_abi", rev = "<the revision in this crate's Cargo.toml>" }
+moho_abi = { version = "0.1.0-pre.4", git = "https://github.com/nifeos/moho_abi", tag = "v0.1.0-pre.4" }
 ```
 
+Use the `moho_abi` release tag that `Cargo.toml` names at the `caretaker_start_conventions`
+commit you pin. Another tag, or a `rev` of the same commit, is a different source, so Cargo
+builds two copies of `moho_abi`.
+
 Callers that name `memory_address_kinds` types, such as the type of `grant::PAGE_VIRTUAL_ADDRESS`,
-also depend on `memory_address_kinds` themselves, at the revision this crate's `Cargo.toml` pins:
+also depend on `memory_address_kinds` themselves, at the release tag this crate's `Cargo.toml` pins:
 
 ```toml
-memory_address_kinds = { version = "0.1.0-pre.1", git = "https://github.com/partsfoundry/memory_address_kinds", rev = "<the revision in this crate's Cargo.toml>" }
+memory_address_kinds = { version = "0.1.0-pre.1", git = "https://github.com/partsfoundry/memory_address_kinds", tag = "v0.1.0-pre.1" }
 ```
 
 ## The start protocol
