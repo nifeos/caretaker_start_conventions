@@ -6,6 +6,7 @@ version = 4
 name = "caretaker_start_conventions"
 version = "0.1.0"
 dependencies = [
+ "memory_address_kinds",
  "moho_abi",
 ]
 

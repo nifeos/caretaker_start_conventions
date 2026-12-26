@@ -57,6 +57,13 @@ Callers that name `moho_abi` types, such as the operation `file_grant::of` takes
 moho_abi = { version = "0.1.0-pre.2", git = "https://github.com/nifeos/moho_abi", rev = "<the revision in this crate's Cargo.toml>" }
 ```
 
+Callers that name `memory_address_kinds` types, such as the type of `grant::PAGE_VIRTUAL_ADDRESS`,
+also depend on `memory_address_kinds` themselves, at the revision this crate's `Cargo.toml` pins:
+
+```toml
+memory_address_kinds = { version = "0.1.0-pre.1", git = "https://github.com/partsfoundry/memory_address_kinds", rev = "<the revision in this crate's Cargo.toml>" }
+```
+
 ## The start protocol
 
 A caretaker is a program that holds a narrowed filesystem capability and serves the file protocol
