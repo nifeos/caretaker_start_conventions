@@ -64,6 +64,15 @@ fn a_granted_name_may_be_longer_than_two_words() {
     );
 }
 
+/// **The grant page is a page-aligned CPU virtual address.** Its type refuses a physical or
+/// device address, and its value and page alignment stay as callers map it.
+#[test]
+fn the_grant_page_is_a_page_aligned_cpu_virtual_address() {
+    let address: memory_address_kinds::VirtualCpuAddress = grant::PAGE_VIRTUAL_ADDRESS;
+    assert_eq!(address.get(), 0x0000_0000_0070_0000);
+    assert!(address.is_multiple_of(moho_abi::layout::PAGE_BYTES));
+}
+
 #[test]
 fn a_grant_specification_carries_its_length_and_its_direction_apart() {
     // A read grant and a write grant of the same name differ only here, so the two fields must

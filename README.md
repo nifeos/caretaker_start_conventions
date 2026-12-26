@@ -61,6 +61,13 @@ Use the `moho_abi` release tag that `Cargo.toml` names at the `caretaker_start_c
 commit you pin. Another tag, or a `rev` of the same commit, is a different source, so Cargo
 builds two copies of `moho_abi`.
 
+Callers that name `memory_address_kinds` types, such as the type of `grant::PAGE_VIRTUAL_ADDRESS`,
+also depend on `memory_address_kinds` themselves, at the release tag this crate's `Cargo.toml` pins:
+
+```toml
+memory_address_kinds = { version = "0.1.0-pre.1", git = "https://github.com/partsfoundry/memory_address_kinds", tag = "v0.1.0-pre.1" }
+```
+
 ## The start protocol
 
 A caretaker is a program that holds a narrowed filesystem capability and serves the file protocol

@@ -1,5 +1,6 @@
 //! Name: provisional, minted 2026-12-07 (UTC) by lane/1164-file-system-from-moho-abi.
 
+use memory_address_kinds::VirtualCpuAddress;
 use moho_abi::service_error::Code;
 /// **The directions a file grant can carry**, packed into the caretaker's spec word: `READ` and
 /// `WRITE`. Paths read `grant::rights::READ`. A write grant also reads: a
@@ -196,12 +197,12 @@ pub const fn is_writable(w: u64) -> bool {
 
 /// **Where a caretaker's grant page is mapped**, read-only, in the caretaker's address space. Its
 /// builder (the process that starts the caretaker) maps the page here and the caretaker reads it
-/// here, both through this one constant. The address is a page of the pair-page window in the
-/// address space layout, and the builder checks it against that layout at compile time, so this
-/// crate keeps no dependency of its own.
+/// here, both through this one constant. The address is a [`VirtualCpuAddress`], a page of the
+/// pair-page window in the address space layout; the builder checks it against that layout at
+/// compile time.
 ///
 /// Name: provisional, minted 2026-12-07 (UTC) by lane/1164-file-system-from-moho-abi.
-pub const PAGE_VIRTUAL_ADDRESS: u64 = 0x0000_0000_0070_0000;
+pub const PAGE_VIRTUAL_ADDRESS: VirtualCpuAddress = VirtualCpuAddress::new(0x0000_0000_0070_0000);
 
 /// **Where a caretaker's grant page holds its name set**, in bytes from the start of the page.
 ///
